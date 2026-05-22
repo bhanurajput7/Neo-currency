@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeoCurrency | Futuristic Currency Converter</title>
+
+  <!-- =========================================================
+       FUTURISTIC CURRENCY CONVERTER
+       Premium Single File Project
+       HTML + CSS + JavaScript
+  ========================================================== -->
+
+  <style>
+    /* =========================================================
+       ROOT VARIABLES
+    ========================================================== */
+    :root {
+      --bg-dark: #060816;
+      --bg-card: rgba(255,255,255,0.08);
+      --glass-border: rgba(255,255,255,0.15);
+      --primary: #7c4dff;
+      --secondary: #00e5ff;
+      --accent: #ff4ecd;
+      --success: #00ffb3;
+      --text: #ffffff;
+      --text-muted: rgba(255,255,255,0.7);
+      --shadow: 0 10px 40px rgba(0,0,0,0.4);
+      --radius: 24px;
+      --transition: all 0.4s ease;
+    }
+
+    /* =========================================================
+       GLOBAL STYLES
+    ========================================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(124,77,255,0.35), transparent 25%),
+        radial-gradient(circle at bottom right, rgba(0,229,255,0.25), transparent 25%),
+        linear-gradient(135deg, #050816 0%, #0d1326 45%, #050816 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 30px;
+      position: relative;
+    }
+
+    /* =========================================================
+       ANIMATED BACKGROUND PARTICLES
+    ========================================================== */
+    .particles {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      animation: float linear infinite;
+      filter: blur(1px);
+    }
+
+    @keyframes float {
+      from {
+        transform: translateY(100vh) scale(0);
+        opacity: 0;
+      }
+      20% {
+        opacity: 1;
+      }
+      to {
+        transform: translateY(-20vh) scale(1);
+        opacity: 0;
+      }
+    }
+
+    /* =========================================================
+       MAIN CONTAINER
+    ========================================================== */
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .glass-card {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+      animation: fadeUp 1s ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================================
+       GLOW EFFECT
+    ========================================================== */
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(124,77,255,0.25), transparent 70%);
+      top: -120px;
+      right: -100px;
+      z-index: -1;
+    }
+
+    .glass-card::after {
+      content: "";
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      background: radial-gradient(circle, rgba(0,229,255,0.18), transparent 70%);
+      bottom: -120px;
+      left: -100px;
+      z-index: -1;
+    }
+
+    /* =========================================================
+       HEADER
+    ========================================================== */
+    .header {
+      padding: 40px 40px 10px;
+      text-align: center;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .logo-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 28px;
+      box-shadow: 0 0 25px rgba(124,77,255,0.6);
+      animation: pulse 3s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% {
+        transform: scale(1);
+        box-shadow: 0 0 25px rgba(124,77,255,0.6);
+      }
+      50% {
+        transform: scale(1.08);
+        box-shadow: 0 0 40px rgba(0,229,255,0.8);
+      }
+    }
+
+    .header h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #fff, #00e5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      margin-top: 12px;
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    /* =========================================================
+       CONVERTER AREA
+    ========================================================== */
+    .converter-wrapper {
+      padding: 30px 40px 45px;
+    }
+
+    .converter-grid {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 25px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .label {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .input-box {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .input-box input,
+    .input-box select {
+      width: 100%;
+      padding: 18px 20px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      color: white;
+      font-size: 1rem;
+      outline: none;
+      transition: var(--transition);
+      backdrop-filter: blur(12px);
+    }
+
+    .input-box select {
+      cursor: pointer;
+    }
+
+    .input-box input:focus,
+    .input-box select:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 0 20px rgba(0,229,255,0.35);
+      transform: translateY(-2px);
+    }
+
+    .input-box input::placeholder {
+      color: rgba(255,255,255,0.4);
+    }
+
+    select option {
+      background: #0d1326;
+      color: white;
+    }
+
+    /* =========================================================
+       SWAP BUTTON
+    ========================================================== */
+    .swap-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 25px 0;
+    }
+
+    .swap-btn {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      color: white;
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow:
+        0 10px 30px rgba(124,77,255,0.45),
+        inset 0 0 15px rgba(255,255,255,0.1);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .swap-btn:hover {
+      transform: rotate(180deg) scale(1.08);
+      box-shadow:
+        0 15px 35px rgba(255,78,205,0.45),
+        0 0 25px rgba(0,229,255,0.4);
+    }
+
+    /* =========================================================
+       CONVERT BUTTON
+    ========================================================== */
+    .convert-btn {
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+      padding: 18px;
+      border-radius: 18px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: white;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+      box-shadow: 0 10px 25px rgba(124,77,255,0.35);
+    }
+
+    .convert-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.25),
+        transparent
+      );
+      transform: translateX(-100%);
+      transition: 0.8s;
+    }
+
+    .convert-btn:hover::before {
+      transform: translateX(100%);
+    }
+
+    .convert-btn:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 20px 40px rgba(0,229,255,0.25),
+        0 0 20px rgba(124,77,255,0.4);
+    }
+
+    .convert-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* =========================================================
+       RESULT CARD
+    ========================================================== */
+    .result-card {
+      margin-top: 35px;
+      padding: 30px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .result-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 35px rgba(0,229,255,0.12);
+    }
+
+    .result-title {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      letter-spacing: 0.6px;
+    }
+
+    .result-value {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(to right, #fff, #00e5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      word-break: break-word;
+    }
+
+    .rate-info {
+      margin-top: 15px;
+      color: rgba(255,255,255,0.75);
+      line-height: 1.7;
+    }
+
+    /* =========================================================
+       FOOTER
+    ========================================================== */
+    .footer {
+      margin-top: 35px;
+      text-align: center;
+      color: rgba(255,255,255,0.5);
+      font-size: 0.9rem;
+      padding-bottom: 10px;
+    }
+
+    /* =========================================================
+       RESPONSIVE DESIGN
+    ========================================================== */
+    @media (max-width: 900px) {
+      .header h1 {
+        font-size: 2.4rem;
+      }
+
+      .converter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 18px;
+      }
+
+      .header {
+        padding: 30px 22px 5px;
+      }
+
+      .converter-wrapper {
+        padding: 22px;
+      }
+
+      .header h1 {
+        font-size: 2rem;
+      }
+
+      .result-value {
+        font-size: 2rem;
+      }
+
+      .swap-btn {
+        width: 60px;
+        height: 60px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       FLOATING PARTICLES
+  ========================================================== -->
+  <div class="particles" id="particles"></div>
+
+  <!-- =========================================================
+       MAIN APP
+  ========================================================== -->
+  <div class="container">
+    <div class="glass-card">
+
+      <!-- =====================================================
+           HEADER SECTION
+      ====================================================== -->
+      <div class="header">
+
+        <div class="logo">
+          <div class="logo-icon">💱</div>
+        </div>
+
+        <h1>NeoCurrency</h1>
+
+        <p>
+          Futuristic real-time currency converter @Manish Rawat 
+        </p>
+
+      </div>
+
+      <!-- =====================================================
+           CONVERTER SECTION
+      ====================================================== -->
+      <div class="converter-wrapper">
+
+        <div class="converter-grid">
+
+          <!-- AMOUNT -->
+          <div class="input-group">
+            <div class="label">Amount</div>
+            <div class="input-box">
+              <input type="number" id="amount" placeholder="Enter amount" value="100">
+            </div>
+          </div>
+
+          <!-- FROM CURRENCY -->
+          <div class="input-group">
+            <div class="label">From Currency</div>
+            <div class="input-box">
+              <select id="fromCurrency"></select>
+            </div>
+          </div>
+
+          <!-- TO CURRENCY -->
+          <div class="input-group">
+            <div class="label">To Currency</div>
+            <div class="input-box">
+              <select id="toCurrency"></select>
+            </div>
+          </div>
+
+          <!-- LIVE RATE -->
+          <div class="input-group">
+            <div class="label">Exchange Status</div>
+            <div class="input-box">
+              <input type="text" id="status" value="Live Exchange Rate Active" readonly>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- SWAP BUTTON -->
+        <div class="swap-wrapper">
+          <button class="swap-btn" id="swapBtn">⇄</button>
+        </div>
+
+        <!-- CONVERT BUTTON -->
+        <button class="convert-btn" id="convertBtn">
+          Convert Currency
+        </button>
+
+        <!-- RESULT -->
+        <div class="result-card">
+          <div class="result-title">Converted Amount</div>
+          <div class="result-value" id="result">Loading...</div>
+          <div class="rate-info" id="rateInfo">
+            Fetching live exchange rate...
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+     G.T Polytechnic College Joara
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT
+  ========================================================== -->
+  <script>
+
+    /* =========================================================
+       CURRENCY LIST
+    ========================================================== */
+    const currencies = [
+      "USD","EUR","GBP","INR","JPY","AUD","CAD","CHF","CNY","NZD",
+      "SGD","HKD","SEK","NOK","DKK","AED","SAR","ZAR","BRL","MXN",
+      "KRW","THB","IDR","MYR","PHP","PKR","RUB","TRY","PLN","EGP"
+    ];
+
+    /* =========================================================
+       ELEMENT REFERENCES
+    ========================================================== */
+    const amountInput = document.getElementById("amount");
+    const fromCurrency = document.getElementById("fromCurrency");
+    const toCurrency = document.getElementById("toCurrency");
+    const convertBtn = document.getElementById("convertBtn");
+    const result = document.getElementById("result");
+    const rateInfo = document.getElementById("rateInfo");
+    const swapBtn = document.getElementById("swapBtn");
+
+    /* =========================================================
+       POPULATE CURRENCIES
+    ========================================================== */
+    function populateCurrencies() {
+
+      currencies.forEach(currency => {
+
+        const option1 = document.createElement("option");
+        option1.value = currency;
+        option1.textContent = currency;
+
+        const option2 = document.createElement("option");
+        option2.value = currency;
+        option2.textContent = currency;
+
+        fromCurrency.appendChild(option1);
+        toCurrency.appendChild(option2);
+
+      });
+
+      fromCurrency.value = "USD";
+      toCurrency.value = "INR";
+    }
+
+    populateCurrencies();
+
+    /* =========================================================
+       CONVERT CURRENCY
+    ========================================================== */
+    async function convertCurrency() {
+
+      const amount = amountInput.value;
+      const from = fromCurrency.value;
+      const to = toCurrency.value;
+
+      if (!amount || amount <= 0) {
+        result.textContent = "Invalid Amount";
+        rateInfo.textContent = "Please enter a valid amount.";
+        return;
+      }
+
+      result.textContent = "Converting...";
+      rateInfo.textContent = "Fetching real-time exchange rate...";
+
+      try {
+
+        // Free live exchange API
+        const response = await fetch(
+          `https://api.exchangerate-api.com/v4/latest/${from}`
+        );
+
+        const data = await response.json();
+
+        const rate = data.rates[to];
+        const converted = (amount * rate).toFixed(2);
+
+        // Animate Result
+        animateValue(result, 0, converted, 1200);
+
+        rateInfo.innerHTML = `
+          <strong>1 ${from}</strong> =
+          <strong>${rate.toFixed(4)} ${to}</strong><br>
+          Live market exchange rate updated instantly.
+        `;
+
+      } catch (error) {
+
+        result.textContent = "Error";
+        rateInfo.textContent =
+          "Unable to fetch exchange rate. Please try again.";
+
+      }
+
+    }
+
+    /* =========================================================
+       ANIMATE NUMBER
+    ========================================================== */
+    function animateValue(element, start, end, duration) {
+
+      let startTimestamp = null;
+
+      const step = (timestamp) => {
+
+        if (!startTimestamp) startTimestamp = timestamp;
+
+        const progress = Math.min(
+          (timestamp - startTimestamp) / duration,
+          1
+        );
+
+        const value = progress * (end - start) + start;
+
+        element.textContent =
+          `${parseFloat(value).toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          })} ${toCurrency.value}`;
+
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+
+      window.requestAnimationFrame(step);
+    }
+
+    /* =========================================================
+       SWAP CURRENCIES
+    ========================================================== */
+    swapBtn.addEventListener("click", () => {
+
+      const temp = fromCurrency.value;
+      fromCurrency.value = toCurrency.value;
+      toCurrency.value = temp;
+
+      convertCurrency();
+    });
+
+    /* =========================================================
+       EVENT LISTENERS
+    ========================================================== */
+    convertBtn.addEventListener("click", convertCurrency);
+
+    amountInput.addEventListener("keyup", (e) => {
+      if (e.key === "Enter") {
+        convertCurrency();
+      }
+    });
+
+    fromCurrency.addEventListener("change", convertCurrency);
+    toCurrency.addEventListener("change", convertCurrency);
+
+    /* =========================================================
+       INITIAL CONVERSION
+    ========================================================== */
+    convertCurrency();
+
+    /* =========================================================
+       CREATE FLOATING PARTICLES
+    ========================================================== */
+    const particlesContainer = document.getElementById("particles");
+
+    function createParticles() {
+
+      for (let i = 0; i < 45; i++) {
+
+        const particle = document.createElement("div");
+        particle.classList.add("particle");
+
+        const size = Math.random() * 6 + 2;
+
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+
+        particle.style.left = `${Math.random() * 100}%`;
+
+        particle.style.animationDuration =
+          `${Math.random() * 15 + 10}s`;
+
+        particle.style.animationDelay =
+          `${Math.random() * 10}s`;
+
+        particle.style.opacity = Math.random();
+
+        particle.style.background =
+          Math.random() > 0.5
+            ? "rgba(0,229,255,0.4)"
+            : "rgba(124,77,255,0.4)";
+
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+    createParticles();
+
+  </script>
+
+</body>
+</html>
